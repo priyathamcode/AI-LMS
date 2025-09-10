@@ -13,7 +13,7 @@ A comprehensive Learning Management System with advanced AI/ML capabilities incl
 
 ### Installation
 
-#### Option 1: Minimal Setup (Network Issues)
+#### Option 1: Simple Setup (SQLite - No External Dependencies)
 ```bash
 cd d:\LMS
 python -m venv venv
@@ -21,18 +21,9 @@ venv\Scripts\activate
 pip install fastapi uvicorn pydantic sqlalchemy python-dotenv
 python simple_run.py
 ```
+*Access at: http://localhost:8001*
 
-#### Option 2: Quick Setup (SQLite - No Database Installation Required)
-```bash
-cd d:\LMS
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements-lite.txt
-python setup_lite.py
-python run_lite.py
-```
-
-#### Option 3: Full Setup (PostgreSQL + MongoDB + Redis)
+#### Option 2: Full Setup (PostgreSQL + MongoDB + Redis)
 
 1. **Install Databases**
 ```bash
@@ -63,11 +54,11 @@ python setup_databases.py
 
 4. **Start Backend**
 ```bash
-# For SQLite (Quick Setup)
-python run_lite.py
+# For Simple Setup (SQLite)
+python simple_run.py
 
 # For Full Setup
-python run.py
+python -m uvicorn app.main:app --reload
 ```
 
 5. **Start Frontend** (in new terminal)
@@ -81,9 +72,11 @@ npm start
 
 Once running, access:
 - **Frontend App**: http://localhost:3000
-- **Backend API**: http://localhost:8000/api/v1
-- **Swagger UI**: http://localhost:8000/docs
-- **Health Check**: http://localhost:8000/health
+- **Backend API (Full)**: http://localhost:8000/api/v1
+- **Backend API (Simple)**: http://localhost:8001/api/v1
+- **Swagger UI (Full)**: http://localhost:8000/docs
+- **Swagger UI (Simple)**: http://localhost:8001/docs
+- **Health Check**: http://localhost:8000/health or http://localhost:8001/health
 
 ### API Endpoints
 - **Authentication**: `/api/v1/auth/*` - User registration, login, profile
@@ -123,14 +116,18 @@ Authorization: Bearer <access_token>
 
 ## 🧪 Testing
 
-### Quick Test
+### Quick API Test
 ```bash
-python test_auth_simple.py
+# Test simple setup
+curl http://localhost:8001/health
+
+# Test full setup
+curl http://localhost:8000/health
 ```
 
 ### Full Test Suite
 ```bash
-pytest test_auth.py -v
+pytest tests/ -v
 ```
 
 ## 🏗️ Architecture
@@ -162,91 +159,112 @@ app/
 
 ### Environment Variables
 ```env
-# Database
+# PostgreSQL Database
 POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
 POSTGRES_DB=lms_db
 POSTGRES_USER=lms_user
-POSTGRES_PASSWORD=your_password
+POSTGRES_PASSWORD=secure_password
 
-# Security
-JWT_SECRET_KEY=your-secret-key
+# MongoDB Database
+MONGODB_HOST=localhost
+MONGODB_PORT=27017
+MONGODB_DB=lms_documents
+MONGODB_USER=lms_mongo_user
+MONGODB_PASSWORD=secure_mongo_password
+
+# Redis Cache
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_DB=0
+
+# JWT Security
+SECRET_KEY=your-super-secret-key-change-this-in-production
+ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
 
-# CORS
-CORS_ORIGINS=http://localhost:3000,http://localhost:8000
+# AI/ML Configuration
+HUGGINGFACE_API_KEY=your-huggingface-api-key
+OPENAI_API_KEY=your-openai-api-key
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+PLAGIARISM_THRESHOLD=0.7
+
+# Application
+APP_NAME=AI-Driven LMS
+DEBUG=true
+CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+
+# File Upload
+UPLOAD_DIR=./uploads
+MAX_FILE_SIZE=10485760
+ALLOWED_EXTENSIONS=pdf,docx,txt,md,jpg,png,mp4,mp3
 ```
 
 ## 📊 Features Implemented
 
-### ✅ Authentication System
-- [x] User registration with validation
-- [x] JWT-based login/logout
-- [x] Password management
-- [x] Profile management
+### ✅ Core Backend (Full Setup)
+- [x] FastAPI with async support
+- [x] PostgreSQL + MongoDB + Redis integration
+- [x] JWT-based authentication
 - [x] Role-based access control
-- [x] Rate limiting
-- [x] Security middleware
+- [x] Security middleware & headers
+- [x] Request logging & monitoring
+- [x] Health check endpoints
+- [x] File upload handling
+- [x] CORS configuration
 
-### ✅ Course Management System
-- [x] Course CRUD operations
-- [x] Lesson content management
-- [x] Student enrollment system
-- [x] File upload and media handling
-- [x] Course progress tracking
-- [x] Role-based course access
-
-### ✅ AI/ML Pipeline
-- [x] Content analysis and NLP
-- [x] Automated content generation
-- [x] Plagiarism detection algorithms
-- [x] Personalized recommendations
-- [x] Learning analytics
-- [x] AI-powered insights
-
-### ✅ UI/UX Enhancements
-- [x] Advanced components library
-- [x] Dark mode support
-- [x] Accessibility improvements
-- [x] Animation and micro-interactions
-- [x] Advanced form handling
-- [x] Responsive design system
+### ✅ Simple Backend (SQLite Setup)
+- [x] Basic FastAPI application
+- [x] SQLite database
+- [x] User registration & login
+- [x] Course management
+- [x] Simple AI content analysis
+- [x] No external dependencies
 
 ### ✅ Frontend Application
 - [x] React with TypeScript
-- [x] Authentication flow
-- [x] Protected routes
-- [x] Role-based dashboards
-- [x] Profile management
-- [x] Course management interface
-- [x] AI tools integration
-- [x] Modern UI components
-- [x] Theme system with dark mode
-- [x] Token management & refresh
+- [x] Tailwind CSS styling
+- [x] Framer Motion animations
+- [x] Headless UI components
+- [x] React Router navigation
+- [x] Axios API integration
+- [x] Responsive design
+
+### 🚧 In Development
+- [ ] Complete authentication flow
+- [ ] Course enrollment system
+- [ ] AI/ML pipeline integration
+- [ ] Advanced UI components
+- [ ] Real-time features
+- [ ] Performance analytics
 
 ## 🛠️ Development
 
 ### Project Structure
 ```
 d:\LMS/
-├── app/
+├── app/                 # Full FastAPI application
 │   ├── api/v1/          # API routes (auth, courses, ai)
 │   ├── core/            # Configuration & database
-│   ├── models/          # Database models (PostgreSQL, MongoDB)
+│   ├── models/          # Database models
 │   ├── services/        # Business logic & AI services
-│   │   ├── auth/        # Authentication services
-│   │   └── ai/          # AI/ML pipeline
-│   └── main.py          # FastAPI app
-├── frontend/
+│   └── main.py          # Main FastAPI app
+├── frontend/            # React TypeScript application
 │   ├── src/
-│   │   ├── components/  # React components & UI library
-│   │   ├── contexts/    # Theme & auth contexts
-│   │   ├── hooks/       # Custom hooks (useForm)
+│   │   ├── components/  # React components
+│   │   ├── contexts/    # React contexts
+│   │   ├── hooks/       # Custom hooks
 │   │   ├── pages/       # Application pages
 │   │   ├── services/    # API services
 │   │   └── types/       # TypeScript types
 │   └── package.json     # Frontend dependencies
-├── requirements.txt     # Backend dependencies
-├── .env.example        # Environment template
+├── tests/               # Test files
+├── uploads/             # File uploads directory
+├── alembic/             # Database migrations
+├── simple_run.py        # Simple SQLite setup
+├── requirements.txt     # Full dependencies
+├── .env.example         # Environment template
 └── README.md           # This file
 ```
 
@@ -262,16 +280,15 @@ d:\LMS/
 
 **Network/Installation Issues**
 ```bash
-# Try minimal setup (no external dependencies)
+# Try simple setup (no external dependencies)
 pip install fastapi uvicorn pydantic sqlalchemy python-dotenv
 python simple_run.py
 ```
 
 **Missing Database Dependencies**
 ```bash
-# Use SQLite version (no installation required)
-python setup_lite.py
-python run_lite.py
+# Use simple SQLite version (no installation required)
+python simple_run.py
 ```
 
 **Database Connection Error (Full Setup)**
@@ -356,6 +373,77 @@ For support and questions:
 
 ## 🎆 Advanced Features
 
+## 🤖 AI/ML Features
+
+### Content Analysis API
+```bash
+POST /api/v1/ai/analyze-content
+{
+  "text": "Your content to analyze"
+}
+```
+**Returns:**
+- Keyword extraction (top 10 keywords)
+- Readability metrics (word count, complexity score)
+- Concept identification (capitalized terms)
+- Auto-generated summary
+
+### Content Generation API
+```bash
+POST /api/v1/ai/generate-content
+{
+  "topic": "Python Programming",
+  "concepts": ["variables", "functions", "loops"],
+  "content_type": "lesson"  // or "quiz", "assignment"
+}
+```
+**Generates:**
+- **Lessons**: Introduction, structured content sections, summary
+- **Quizzes**: Multiple choice and true/false questions
+- **Assignments**: Topic-specific prompts with difficulty levels
+
+### Plagiarism Detection API
+```bash
+POST /api/v1/ai/check-plagiarism
+{
+  "submission_text": "Student submission",
+  "reference_texts": ["Reference document 1", "Reference document 2"]
+}
+```
+**Provides:**
+- Overall similarity percentage
+- Risk level assessment (HIGH/MEDIUM/LOW/MINIMAL)
+- Exact match detection
+- Suspicious passage identification
+- Detailed similarity breakdown
+
+### Personalized Recommendations API
+```bash
+GET /api/v1/ai/recommendations/{user_id}
+```
+**Features:**
+- User profile building based on interactions
+- Course recommendations using collaborative filtering
+- Difficulty level matching
+- Topic preference analysis
+
+### Learning Analytics API
+```bash
+GET /api/v1/ai/analytics/engagement/{user_id}
+```
+**Tracks:**
+- Engagement score calculation
+- Time spent analysis
+- Completion rate metrics
+- Performance insights
+
+### AI Implementation Details
+- **NLP Processing**: TF-IDF vectorization, cosine similarity
+- **Text Analysis**: Regex-based extraction, statistical analysis
+- **Similarity Detection**: N-gram fingerprinting, exact match algorithms
+- **Content Templates**: Dynamic template system for generation
+- **Recommendation Engine**: User profiling and collaborative filtering
+
 ### AI/ML Capabilities
 - **Content Analysis**: Keyword extraction, readability analysis, concept identification
 - **Automated Generation**: Lesson content, quiz questions, assignment prompts
@@ -379,9 +467,12 @@ For support and questions:
 
 ---
 
-**System Status**: ✅ **Production Ready**
-- Complete authentication and authorization
-- Full course management system
-- AI-powered content analysis and generation
-- Modern, accessible user interface
-- Comprehensive API documentation
+**System Status**: 🚧 **In Development**
+- ✅ Core backend architecture (FastAPI + databases)
+- ✅ Simple SQLite setup for quick testing
+- ✅ Frontend foundation (React + TypeScript)
+- ✅ Basic API endpoints and documentation
+- 🚧 Authentication system integration
+- 🚧 Course management features
+- 🚧 AI/ML pipeline implementation
+- 🚧 Complete UI/UX components
